@@ -1,0 +1,7 @@
+SHOW DATABASES;
+
+USE CollegeDB;
+
+SHOW TABLES;
+
+DESCRIBE Department;

@@ -1,0 +1,56 @@
+name: SQL Autograding
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for MySQL
+        run: |
+          until mysql -h127.0.0.1 -uroot -proot -e "SELECT 1"
+          do
+            sleep 2
+          done
+
+      - name: Run Student SQL
+        run: |
+          mysql -h127.0.0.1 -uroot -proot < starter.sql
+
+      - name: Verify Database
+        run: |
+          mysql -h127.0.0.1 -uroot -proot -e "SHOW DATABASES;" | grep CollegeDB
+
+      - name: Verify Table
+        run: |
+          mysql -h127.0.0.1 -uroot -proot -e "USE CollegeDB; SHOW TABLES;" | grep Department
+
+      - name: Verify Columns
+        run: |
+          mysql -h127.0.0.1 -uroot -proot -e "USE CollegeDB; DESCRIBE Department;" > output.txt
+          grep DepartmentID output.txt
+          grep DepartmentName output.txt
+          grep HOD output.txt
+
+      - name: Assignment Passed
+        run: echo "All test cases passed."
